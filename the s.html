@@ -1,0 +1,752 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Silent Plague Run - Versão 0.2</title>
+    <link rel="stylesheet" href="style.css"> <!-- Link para o arquivo CSS -->
+</head>
+<body>
+    <!-- Tela de Menu -->
+    <div id="menu" class="menu">
+        <h1>The Silent Plague Run</h1>
+        <button id="startButton">Iniciar Jogo</button>
+    </div>
+
+    <!-- Tela do Jogo -->
+    <div id="gameScreen" class="game-screen hidden">
+        <div id="player" class="player"></div>
+        <div id="bullet" class="bullet hidden"></div>
+        <div id="powerUp" class="power-up hidden"></div>
+        <div id="scoreDisplay">Pontuação: <span id="score">0</span></div>
+        <div id="lifeDisplay">Vidas: <span id="lives">3</span></div>
+        <!-- Container do Joystick -->
+        <div id="joystick" class="joystick-container"></div>
+        <!-- Botão de Pausa -->
+        <button id="pauseButton">Pausar</button>
+    </div>
+
+    <!-- Tela de Game Over -->
+    <div id="gameOverScreen" class="game-over hidden">
+        <h1>Game Over!</h1>
+        <p>Sua pontuação: <span id="finalScore">0</span></p>
+        <button id="restartButton">Reiniciar Jogo</button>
+        <button id="backToMenuButton">Voltar ao Menu</button>
+    </div>
+
+    <!-- Sons -->
+    <audio id="shootSound" src="shoot.mp3"></audio>
+    <audio id="zombieDeathSound" src="zombie_death.mp3"></audio>
+    <audio id="gameOverSound" src="game_over.mp3"></audio>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.9.0/dist/nipplejs.min.js"></script>
+    <script src="script.js"></script> <!-- Link para o arquivo JavaScript -->
+</body>
+</html><style>/* Estilos Gerais */
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background-color: #1a1a1a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Menu */
+.menu {
+    text-align: center;
+}
+
+.menu h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.menu button {
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    background-color: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 5px;
+}
+
+.menu button:hover {
+    background-color: #45a049;
+}
+
+/* Tela do Jogo */
+.game-screen {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    background-color: #333;
+    overflow: hidden;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Jogador */
+.player {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background-color: blue;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* Bala */
+.bullet {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background-color: yellow;
+    border-radius: 50%;
+}
+
+/* Zumbi */
+.zombie {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background-color: green;
+    border-radius: 50%;
+}
+
+/* Zumbi Comum */
+.zombie.common {
+    background-color: green;
+}
+
+/* Zumbi Rápido */
+.zombie.fast {
+    background-color: orange;
+}
+
+/* Zumbi Tanque */
+.zombie.tank {
+    background-color: red;
+    width: 60px;
+    height: 60px;
+}
+
+/* Zumbi Explosivo */
+.zombie.explosive {
+    background-color: purple;
+}
+
+/* Power-up */
+.power-up {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background-color: yellow;
+    border-radius: 50%;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Pontuação e Vida */
+#scoreDisplay, #lifeDisplay {
+    position: absolute;
+    top: 10px;
+    font-size: 1.5rem;
+}
+
+#scoreDisplay {
+    left: 10px;
+}
+
+#lifeDisplay {
+    right: 10px;
+}
+
+/* Tela de Game Over */
+.game-over {
+    text-align: center;
+}
+
+.game-over h1 {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.game-over button {
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    background-color: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+.game-over button:hover {
+    background-color: #45a049;
+}
+
+/* Botão "Voltar ao Menu" */
+#backToMenuButton {
+    background-color: #ff4444;
+}
+
+#backToMenuButton:hover {
+    background-color: #cc0000;
+}
+
+/* Joystick */
+.joystick-container {
+    position: absolute;
+    bottom: 100px;
+    left: 20px;
+    width: 100px;
+    height: 100px;
+    z-index: 1000;
+}
+
+/* Botão de Pausa */
+#pauseButton {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 20px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    background-color: #4CAF50;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    z-index: 1000;
+}
+
+#pauseButton:hover {
+    background-color: #45a049;
+}</style><script>const menu = document.getElementById('menu');
+const gameScreen = document.getElementById('gameScreen');
+const gameOverScreen = document.getElementById('gameOverScreen');
+const startButton = document.getElementById('startButton');
+const restartButton = document.getElementById('restartButton');
+const backToMenuButton = document.getElementById('backToMenuButton');
+const pauseButton = document.getElementById('pauseButton');
+const player = document.getElementById('player');
+const bullet = document.getElementById('bullet');
+const powerUp = document.getElementById('powerUp');
+const scoreDisplay = document.getElementById('score');
+const lifeDisplay = document.getElementById('lives');
+const finalScoreDisplay = document.getElementById('finalScore');
+
+let score = 0;
+let lives = 3;
+let gameActive = false;
+let isPaused = false;
+let playerX = 50;
+let playerY = 50;
+const playerSpeed = 1;
+let bulletSpeed = 2;
+let bulletActive = false;
+let difficulty = 1;
+let powerUpActive = false;
+let zombiesKilled = 0; // Contador de zumbis mortos
+let zombieSpawnCount = 1; // Número de zumbis spawnados por vez
+let isShotgunActive = false; // Variável para controlar se a shotgun está ativa
+
+// Variáveis para armazenar os intervalos e listeners
+let zombieSpawnInterval;
+let difficultyInterval;
+let powerUpSpawnInterval;
+let keydownListener;
+let joystick;
+
+// Iniciar o jogo
+startButton.addEventListener('click', () => {
+    menu.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    startGame();
+});
+
+// Reiniciar o jogo
+restartButton.addEventListener('click', () => {
+    gameOverScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    resetGame();
+    startGame();
+});
+
+// Voltar ao menu
+backToMenuButton.addEventListener('click', () => {
+    gameOverScreen.classList.add('hidden');
+    menu.classList.remove('hidden');
+    resetGame();
+});
+
+// Pausar o jogo
+pauseButton.addEventListener('click', () => {
+    isPaused = !isPaused;
+    if (isPaused) {
+        clearInterval(zombieSpawnInterval);
+        clearInterval(difficultyInterval);
+        clearInterval(powerUpSpawnInterval);
+        pauseButton.textContent = 'Continuar';
+    } else {
+        zombieSpawnInterval = setInterval(spawnZombie, 1000 / difficulty); // Reduzido de 2000 para 1000
+        difficultyInterval = setInterval(increaseDifficulty, 10000);
+        powerUpSpawnInterval = setInterval(spawnPowerUp, 15000);
+        pauseButton.textContent = 'Pausar';
+    }
+});
+
+function startGame() {
+    gameActive = true;
+    isPaused = false;
+    score = 0;
+    lives = 3;
+    difficulty = 1;
+    zombiesKilled = 0;
+    zombieSpawnCount = 1;
+    isShotgunActive = false; // Reseta a shotgun
+    scoreDisplay.textContent = score;
+    lifeDisplay.textContent = lives;
+    playerX = 50;
+    playerY = 50;
+    updatePlayerPosition();
+
+    // Remove o listener de teclado antigo (se existir)
+    if (keydownListener) {
+        document.removeEventListener('keydown', keydownListener);
+    }
+
+    // Adiciona um novo listener de teclado
+    keydownListener = (event) => {
+        if (gameActive && !isPaused) {
+            if (event.key === 'a' && playerX > 0) {
+                playerX -= playerSpeed; // Esquerda
+            } else if (event.key === 'd' && playerX < 100) {
+                playerX += playerSpeed; // Direita
+            } else if (event.key === 'w' && playerY > 0) {
+                playerY -= playerSpeed; // Cima
+            } else if (event.key === 's' && playerY < 100) {
+                playerY += playerSpeed; // Baixo
+            }
+            updatePlayerPosition();
+        }
+    };
+    document.addEventListener('keydown', keydownListener);
+
+    // Spawn de zumbis
+    zombieSpawnInterval = setInterval(spawnZombie, 1000 / difficulty);
+
+    // Aumentar dificuldade
+    difficultyInterval = setInterval(increaseDifficulty, 10000);
+
+    // Spawn de power-ups
+    powerUpSpawnInterval = setInterval(spawnPowerUp, 15000);
+
+    // Configurar joystick
+    if (joystick) {
+        joystick.destroy();
+    }
+    joystick = nipplejs.create({
+        zone: document.getElementById('joystick'),
+        mode: 'static',
+        position: { left: '50px', bottom: '50px' },
+        color: 'blue',
+    });
+
+    joystick.on('move', (evt, data) => {
+        if (gameActive && !isPaused) {
+            const force = data.force;
+            const angle = data.angle.radian;
+
+            if (force > 0.1) {
+                const speed = 1;
+                playerX += Math.cos(angle) * speed;
+                playerY -= Math.sin(angle) * speed;
+                updatePlayerPosition();
+            }
+        }
+    });
+
+    // Iniciar tiro automático
+    setInterval(autoShoot, 1000);
+}
+
+function resetGame() {
+    clearInterval(zombieSpawnInterval);
+    clearInterval(difficultyInterval);
+    clearInterval(powerUpSpawnInterval);
+
+    const zombies = document.querySelectorAll('.zombie');
+    zombies.forEach(zombie => zombie.remove());
+
+    gameActive = false;
+    isPaused = false;
+    score = 0;
+    lives = 3;
+    difficulty = 1;
+    playerX = 50;
+    playerY = 50;
+    bulletActive = false;
+    powerUpActive = false;
+    isShotgunActive = false; // Reseta a shotgun
+
+    updatePlayerPosition();
+    bullet.classList.add('hidden');
+    powerUp.classList.add('hidden');
+}
+
+function updatePlayerPosition() {
+    playerX = Math.max(0, Math.min(100, playerX));
+    playerY = Math.max(0, Math.min(100, playerY));
+
+    player.style.left = `${playerX}%`;
+    player.style.top = `${playerY}%`;
+}
+
+function autoShoot() {
+    if (!gameActive || bulletActive || isPaused) return;
+
+    const zombies = document.querySelectorAll('.zombie');
+    if (zombies.length === 0) return;
+
+    let closestZombie = null;
+    let closestDistance = Infinity;
+
+    zombies.forEach(zombie => {
+        const zombieX = parseFloat(zombie.style.left);
+        const zombieY = parseFloat(zombie.style.top);
+        const distance = Math.sqrt(Math.pow(playerX - zombieX, 2) + Math.pow(playerY - zombieY, 2));
+
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            closestZombie = zombie;
+        }
+    });
+
+    if (closestZombie) {
+        if (isShotgunActive) {
+            // Dispara quatro tiros espalhados para frente
+            const angle = Math.atan2(
+                parseFloat(closestZombie.style.top) - playerY,
+                parseFloat(closestZombie.style.left) - playerX
+            );
+
+            // Dispara quatro tiros com ângulos ligeiramente diferentes
+            const angles = [angle - 0.3, angle - 0.1, angle + 0.1, angle + 0.3]; // Ângulos espalhados
+            angles.forEach(angle => shootBulletInDirection(angle));
+        } else {
+            // Dispara um único tiro (pistola)
+            shootBullet(closestZombie);
+        }
+    }
+}
+
+function shootBullet(targetZombie) {
+    bulletActive = true;
+    bullet.classList.remove('hidden');
+    document.getElementById('shootSound').play();
+
+    bullet.style.left = `${playerX}%`;
+    bullet.style.top = `${playerY}%`;
+
+    const targetX = parseFloat(targetZombie.style.left);
+    const targetY = parseFloat(targetZombie.style.top);
+
+    const angle = Math.atan2(targetY - playerY, targetX - playerX);
+
+    const bulletInterval = setInterval(() => {
+        const bulletSpeedX = Math.cos(angle) * bulletSpeed;
+        const bulletSpeedY = Math.sin(angle) * bulletSpeed;
+
+        bullet.style.left = `${parseFloat(bullet.style.left) + bulletSpeedX}%`;
+        bullet.style.top = `${parseFloat(bullet.style.top) + bulletSpeedY}%`;
+
+        const bulletRect = bullet.getBoundingClientRect();
+        const targetRect = targetZombie.getBoundingClientRect();
+
+        if (bulletRect.left < targetRect.right &&
+            bulletRect.right > targetRect.left &&
+            bulletRect.top < targetRect.bottom &&
+            bulletRect.bottom > targetRect.top) {
+            // Verifica o tipo de zumbi
+            if (targetZombie.classList.contains('tank')) {
+                // Reduz a vida do Zombie Tank
+                let health = parseInt(targetZombie.getAttribute('data-health')) || 5;
+                health--;
+                targetZombie.setAttribute('data-health', health);
+
+                if (health <= 0) {
+                    // Remove o Zombie Tank se a vida chegar a 0
+                    targetZombie.remove();
+                    score++;
+                    zombiesKilled++;
+                    scoreDisplay.textContent = score;
+                    document.getElementById('zombieDeathSound').play();
+                }
+            } else {
+                // Remove zumbis comuns ou rápidos com um único tiro
+                targetZombie.remove();
+                score++;
+                zombiesKilled++;
+                scoreDisplay.textContent = score;
+                document.getElementById('zombieDeathSound').play();
+            }
+
+            clearInterval(bulletInterval);
+            bulletActive = false;
+            bullet.classList.add('hidden');
+
+            // Verifica se o Zombie Tank deve spawnar após 10 zumbis comuns mortos
+            if (zombiesKilled >= 10) {
+                spawnZombie('tank');
+                zombiesKilled = 0; // Reseta o contador
+            }
+
+            // Aumenta o número de zumbis spawnados a cada 20 pontos
+            if (score % 20 === 0) {
+                zombieSpawnCount++;
+            }
+        }
+
+        if (parseFloat(bullet.style.left) < 0 || parseFloat(bullet.style.left) > 100 ||
+            parseFloat(bullet.style.top) < 0 || parseFloat(bullet.style.top) > 100) {
+            clearInterval(bulletInterval);
+            bulletActive = false;
+            bullet.classList.add('hidden');
+        }
+    }, 20);
+}
+
+function shootBulletInDirection(angle) {
+    const bulletClone = document.createElement('div'); // Cria uma nova bala
+    bulletClone.classList.add('bullet');
+    bulletClone.style.left = `${playerX}%`;
+    bulletClone.style.top = `${playerY}%`;
+    gameScreen.appendChild(bulletClone);
+
+    const bulletInterval = setInterval(() => {
+        const bulletSpeedX = Math.cos(angle) * bulletSpeed;
+        const bulletSpeedY = Math.sin(angle) * bulletSpeed;
+
+        bulletClone.style.left = `${parseFloat(bulletClone.style.left) + bulletSpeedX}%`;
+        bulletClone.style.top = `${parseFloat(bulletClone.style.top) + bulletSpeedY}%`;
+
+        const zombies = document.querySelectorAll('.zombie');
+        zombies.forEach(zombie => {
+            const zombieRect = zombie.getBoundingClientRect();
+            const bulletRect = bulletClone.getBoundingClientRect();
+
+            if (bulletRect.left < zombieRect.right &&
+                bulletRect.right > zombieRect.left &&
+                bulletRect.top < zombieRect.bottom &&
+                bulletRect.bottom > zombieRect.top) {
+                // Verifica o tipo de zumbi
+                if (zombie.classList.contains('tank')) {
+                    // Reduz a vida do Zombie Tank
+                    let health = parseInt(zombie.getAttribute('data-health')) || 5;
+                    health--;
+                    zombie.setAttribute('data-health', health);
+
+                    if (health <= 0) {
+                        zombie.remove();
+                        score++;
+                        zombiesKilled++;
+                        scoreDisplay.textContent = score;
+                        document.getElementById('zombieDeathSound').play();
+                    }
+                } else {
+                    // Remove zumbis comuns ou rápidos com um único tiro
+                    zombie.remove();
+                    score++;
+                    zombiesKilled++;
+                    scoreDisplay.textContent = score;
+                    document.getElementById('zombieDeathSound').play();
+                }
+
+                clearInterval(bulletInterval);
+                bulletClone.remove();
+            }
+        });
+
+        // Remove a bala se ela sair da tela
+        if (parseFloat(bulletClone.style.left) < 0 || parseFloat(bulletClone.style.left) > 100 ||
+            parseFloat(bulletClone.style.top) < 0 || parseFloat(bulletClone.style.top) > 100) {
+            clearInterval(bulletInterval);
+            bulletClone.remove();
+        }
+    }, 20);
+}
+
+function spawnZombie(type = null) {
+    if (!gameActive || isPaused) return;
+
+    const zombieTypes = ['common', 'fast', 'tank', 'explosive'];
+    const zombieType = type || zombieTypes[Math.floor(Math.random() * zombieTypes.length)];
+
+    // Impede o spawn aleatório do Zombie Tank
+    if (zombieType === 'tank' && type !== 'tank') {
+        return; // Só spawna o Zombie Tank manualmente
+    }
+
+    // Define quantos zumbis spawnarão
+    let spawnCount = 1; // Padrão: 1 zumbi
+    if (score >= 20 && score < 40) {
+        spawnCount = 2; // A partir de 20 pontos: 2 zumbis
+    } else if (score >= 40) {
+        spawnCount = 3; // A partir de 40 pontos: 3 zumbis
+    }
+
+    for (let i = 0; i < spawnCount; i++) {
+        const zombie = document.createElement('div');
+        zombie.classList.add('zombie', zombieType);
+        zombie.style.left = `${Math.random() * 100}%`;
+        zombie.style.top = `${Math.random() * 100}%`;
+
+        // Adiciona vida ao Zombie Tank
+        if (zombieType === 'tank') {
+            zombie.setAttribute('data-health', 5); // Vida inicial do Zombie Tank
+        }
+
+        gameScreen.appendChild(zombie);
+
+        let speed;
+        switch (zombieType) {
+            case 'common':
+                speed = 0.8 * difficulty;
+                break;
+            case 'fast':
+                speed = 1.5 * difficulty;
+                break;
+            case 'tank':
+                speed = 0.5 * difficulty;
+                break;
+            case 'explosive':
+                speed = 0.7 * difficulty;
+                break;
+        }
+
+        const zombieInterval = setInterval(() => {
+            const zombieRect = zombie.getBoundingClientRect();
+            const playerRect = player.getBoundingClientRect();
+
+            if (zombieRect.left < playerRect.right &&
+                zombieRect.right > playerRect.left &&
+                zombieRect.top < playerRect.bottom &&
+                zombieRect.bottom > playerRect.top) {
+                clearInterval(zombieInterval);
+                if (zombie.classList.contains('explosive')) {
+                    // Causa dano ao jogador ao morrer
+                    loseLife();
+                    loseLife(); // Dano duplo para o Zumbi Explosivo
+                } else {
+                    loseLife();
+                }
+                zombie.remove();
+            }
+
+            const angle = Math.atan2(playerY - parseFloat(zombie.style.top), playerX - parseFloat(zombie.style.left));
+            zombie.style.left = `${parseFloat(zombie.style.left) + Math.cos(angle) * speed}%`;
+            zombie.style.top = `${parseFloat(zombie.style.top) + Math.sin(angle) * speed}%`;
+
+            if (parseFloat(zombie.style.left) < 0 || parseFloat(zombie.style.left) > 100 ||
+                parseFloat(zombie.style.top) < 0 || parseFloat(zombie.style.top) > 100) {
+                clearInterval(zombieInterval);
+                zombie.remove();
+            }
+        }, 50 / difficulty);
+    }
+}
+
+function increaseDifficulty() {
+    if (gameActive && !isPaused) {
+        difficulty += 0.2; // Aumentado de 0.1 para 0.2
+    }
+}
+
+function loseLife() {
+    lives--;
+    lifeDisplay.textContent = lives;
+
+    if (lives <= 0) {
+        gameActive = false;
+        document.getElementById('gameOverSound').play();
+        finalScoreDisplay.textContent = score;
+        gameScreen.classList.add('hidden');
+        gameOverScreen.classList.remove('hidden');
+    }
+}
+
+function spawnPowerUp() {
+    if (!gameActive || powerUpActive || isPaused) return;
+
+    const powerUpTypes = ['fastShoot', 'shield', 'extraLife', 'grenade', 'shotgun']; // Adicionado shotgun
+    const powerUpType = powerUpTypes[Math.floor(Math.random() * powerUpTypes.length)];
+
+    powerUp.classList.remove('hidden');
+    powerUp.style.left = `${Math.random() * 90}%`;
+    powerUp.style.top = `${Math.random() * 90}%`;
+
+    const powerUpInterval = setInterval(() => {
+        const powerUpRect = powerUp.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+
+        if (powerUpRect.left < playerRect.right &&
+            powerUpRect.right > playerRect.left &&
+            powerUpRect.top < playerRect.bottom &&
+            powerUpRect.bottom > playerRect.top) {
+            powerUp.classList.add('hidden');
+            activatePowerUp(powerUpType);
+            clearInterval(powerUpInterval);
+        }
+    }, 100);
+}
+
+function activatePowerUp(type) {
+    powerUpActive = true;
+    switch (type) {
+        case 'fastShoot':
+            bulletSpeed = 4;
+            setTimeout(() => {
+                bulletSpeed = 2;
+                powerUpActive = false;
+            }, 5000);
+            break;
+        case 'shield':
+            player.style.backgroundColor = 'cyan';
+            setTimeout(() => {
+                player.style.backgroundColor = 'blue';
+                powerUpActive = false;
+            }, 5000);
+            break;
+        case 'extraLife':
+            lives++;
+            lifeDisplay.textContent = lives;
+            powerUpActive = false;
+            break;
+        case 'grenade':
+            const zombies = document.querySelectorAll('.zombie');
+            zombies.forEach(zombie => zombie.remove());
+            powerUpActive = false;
+            break;
+        case 'shotgun': // Novo power-up: shotgun
+            isShotgunActive = true; // Ativa a shotgun
+            bullet.classList.add('hidden'); // Esconde a pistola
+            powerUpActive = false;
+            break;
+    }
+}</script>
